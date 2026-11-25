@@ -1,0 +1,25 @@
+{
+  "name": "ticket-management-system",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "engines": {
+    "node": ">=22.22.0"
+  },
+  "scripts": {
+    "dev": "npm run db && concurrently -k -n server,client -c green,magenta \"npm run dev -w server\" \"npm run dev -w client\"",
+    "db": "docker compose up -d --wait db",
+    "db:stop": "docker compose stop db",
+    "db:logs": "docker compose logs -f db",
+    "db:migrate": "npm run db:migrate -w server",
+    "db:check": "npm run db:check -w server",
+    "build": "npm run build --workspaces",
+    "typecheck": "npm run typecheck --workspaces"
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.7"
+  }
+}
