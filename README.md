@@ -1,5 +1,3 @@
-<div dir="rtl">
-
 # מערכת לניהול פניות תמיכה – מטלה 1: הקמת הפרויקט
 
 **מגישה:** אורה מזל גורן
@@ -40,11 +38,11 @@
 
 ## הרצה מעותק נקי
 
-<div dir="ltr">
+
 
 ```bash
-git clone TODO-קישור-למאגר
-cd TODO-שם-התיקייה
+git clone https://github.com/Ora941/helpdesk-task1.git
+cd helpdesk-task1
 npm install
 cp server/.env.example server/.env      # ב־PowerShell: copy server\.env.example server\.env
 npm run db                               # מפעיל את PostgreSQL ומחכה שיהיה מוכן
@@ -53,7 +51,7 @@ npm run db:check                         # כותב רשומת דוגמה וקו
 npm run dev                              # מפעיל את השרת ואת הלקוח
 ```
 
-</div>
+
 
 | רכיב | כתובת |
 | --- | --- |
@@ -80,6 +78,7 @@ npm run dev                              # מפעיל את השרת ואת הל�
 **התקנה:** בתוך Claude Code (בטרמינל של Cursor) ביקשתי ממנו להתקין את Agent Notifications לפי המאגר `https://github.com/777genius/agent-notifications`. בבדיקה ב־`/plugin`, בלשונית Installed, מופיע הפלאגין **Agent Notifications** (`claude-notifications-go`) במצב מופעל.
 
 **הפעלה והגדרה:**
+
 1. הרצתי ב־Claude Code את הפקודה `/claude-notifications-go:init`. הבדיקות המקדימות, המתקין ויצירת קובץ ההגדרות הצליחו. התראות בשולחן העבודה הופעלו, ללא מעבר לחלון בלחיצה. קובץ ההגדרות נמצא ב־`%APPDATA%\agent-notifications\config.json`.
 2. השלב האחרון של ה־init הסתיים בשגיאה (`client activation is not verified`). הסיבה: Claude Code עוד לא טען את הפלאגין החדש. הפתרון היה הפעלה מחדש של Claude Code (`/exit` ואז `claude`).
 3. וידאתי בהגדרות Windows (System ← Notifications) שההודעות פעילות ושמצב "נא לא להפריע" כבוי.
@@ -96,17 +95,21 @@ npm run dev                              # מפעיל את השרת ואת הל�
 | 2 | המסד פועל ב־Docker, נגיש לשרת ושומר נתונים אחרי הפעלה מחדש | ✅ עבר | `docs/screenshots/db-restart.png` |
 | 3 | המיגרציה רצה, ו־Prisma שומר וקורא רשומת דוגמה | ✅ עבר | `docs/screenshots/db-restart.png` |
 | 4 | Notifier מותקן ומציג התראה בעקבות אירוע מתועד | ✅ עבר | `docs/screenshots/notifier.png` |
-| 5 | אפשר להקים את הפרויקט מעותק נקי לפי ההוראות | TODO | — |
+| 5 | אפשר להקים את הפרויקט מעותק נקי לפי ההוראות | ✅ עבר | `docs/screenshots/clean-clone-terminal.png`, `docs/screenshots/clean-clone-client.png` |
 
 **פירוט תוצאות:**
 
 - **בדיקה 1:** מסך הפתיחה הציג "Server and database connected". לחיצה על Run check כתבה את פנייה מספר 2 וקראה אותה בחזרה (Match: Yes).
 
   ![מסך הפתיחה](docs/screenshots/client-home.png)
-
 - **בדיקות 2 ו־3:** אחרי `npm run db:migrate`, הרצת `npm run db:check` כתבה את פנייה מספר 1 וקראה אותה בחזרה. אחר כך עצרתי את המכל (`npm run db:stop`) והפעלתי אותו מחדש (`npm run db`). בהרצה הבאה של `npm run db:check` נכתבה פנייה מספר 3, והמונה הראה 3 רשומות. כלומר שתי הרשומות שנוצרו לפני ההפעלה מחדש נשמרו.
 
   ![שמירת נתונים אחרי הפעלה מחדש](docs/screenshots/db-restart.png)
+- **בדיקה 5:** שכפלתי את המאגר מ־GitHub לתיקייה חדשה (`task1-clean-test`) והרצתי בה את הפקודות מהסעיף "הרצה מעותק נקי", לפי הסדר: `npm install`, העתקת `.env.example` ל־`.env`, `npm run db`, `npm run db:migrate`, `npm run db:check` ו־`npm run dev`. כל הפקודות הצליחו. הבדיקה בטרמינל החזירה Match: yes, ובדפדפן הופיע "Server and database connected", ולחיצה על Run check הצליחה. העותק משתמש באותו מכל ובאותו מסד כמו הפרויקט המקורי, ולכן המיגרציה כבר הייתה מוחלת, והמונה המשיך מהרשומות הקיימות.
+
+  ![הקמה מעותק נקי – טרמינל](docs/screenshots/clean-clone-terminal.png)
+
+  ![הקמה מעותק נקי – לקוח](docs/screenshots/clean-clone-client.png)
 
 ## עבודה עם סוכן הקוד – דוגמה לביקורת
 
@@ -115,6 +118,7 @@ npm run dev                              # מפעיל את השרת ואת הל�
 **מה בדקתי:** השוויתי את התוצר לדרישות המטלה. נמצאו שני פערים: המטלה דורשת קובץ בשם `compose.yaml` ומסד בשם `helpdesk`.
 
 **מה תיקנתי:**
+
 - שיניתי את שם הקובץ ל־`compose.yaml`.
 - שיניתי את שם המסד ל־`helpdesk` בכל המקומות שבהם הוא מופיע: ב־`compose.yaml` (כולל בבדיקת התקינות, healthcheck), ב־`server/.env.example` וב־`server/.env`.
 - המשתנה `POSTGRES_DB` נקרא רק בהפעלה הראשונה של המכל, כשנפח האחסון עוד ריק. לכן מחקתי את הנפח הישן (`docker compose down -v`), הפעלתי את המכל מחדש והרצתי שוב את המיגרציה. אחר כך וידאתי עם `npm run db:check` שהכתיבה והקריאה עובדות על המסד החדש.
@@ -126,5 +130,3 @@ npm run dev                              # מפעיל את השרת ואת הל�
 - הזדהות, הרשאות, ניהול פניות, יכולות AI ודוא״ל מתוכננים לשלבים הבאים (Phase 2 ואילך).
 - סיסמת המסד ב־`compose.yaml` מיועדת לפיתוח מקומי בלבד.
 - הפקודה `/claude-notifications-go:init` של ה־Notifier מסתיימת בשגיאה `client activation is not verified` עד שמפעילים מחדש את Claude Code. אחרי ההפעלה מחדש הכלי עובד.
-
-</div>
