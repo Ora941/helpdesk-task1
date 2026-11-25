@@ -1,0 +1,113 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  AGENT
+}
+
+enum TicketStatus {
+  OPEN
+  RESOLVED
+  CLOSED
+}
+
+enum TicketCategory {
+  GENERAL_QUESTION
+  TECHNICAL_QUESTION
+  REFUND_REQUEST
+}
+
+enum MessageDirection {
+  INBOUND
+  OUTBOUND
+}
+
+/// Staff who sign in. Students only exist as email addresses on tickets.
+model User {
+  id           Int      @id @default(autoincrement())
+  name         String
+  /// Stored in lowercase, so that the unique constraint is case-insensitive.
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(AGENT)
+  createdAt    DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @db.Timestamptz(3)
+
+  sessions        Session[]
+  assignedTickets Ticket[]
+  messages        Message[]
+}
+
+model Session {
+  id        Int      @id @default(autoincrement())
+  /// Hash of the token in the session cookie. The token itself is never stored.
+  tokenHash String   @unique
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Ticket {
+  id            Int             @id @default(autoincrement())
+  subject       String
+  customerEmail String
+  customerName  String?
+  status        TicketStatus    @default(OPEN)
+  /// Null until the ticket has been classified.
+  category      TicketCategory?
+  /// AI-generated summary. Null until generated.
+  summary       String?
+  /// Null when unassigned, or when the assigned agent was deleted.
+  assigneeId    Int?
+  assignee      User?           @relation(fields: [assigneeId], references: [id], onDelete: SetNull)
+  createdAt     DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime        @updatedAt @db.Timestamptz(3)
+
+  messages Message[]
+
+  @@index([status, createdAt])
+  @@index([category, createdAt])
+  @@index([assigneeId])
+  @@index([createdAt])
+}
+
+/// One email in a ticket's conversation, including the email that opened it.
+model Message {
+  id             Int              @id @default(autoincrement())
+  ticketId       Int
+  ticket         Ticket           @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  direction      MessageDirection
+  body           String
+  /// The agent who sent an outbound message. Null for inbound messages, or when the agent was deleted.
+  authorId       Int?
+  author         User?            @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  /// Message-ID email header. Matches replies to tickets and rejects duplicate webhook deliveries.
+  emailMessageId String?          @unique
+  createdAt      DateTime         @default(now()) @db.Timestamptz(3)
+
+  @@index([ticketId, createdAt])
+  @@index([authorId])
+}
+
+/// Source material for AI-generated replies.
+model KnowledgeArticle {
+  id        Int             @id @default(autoincrement())
+  title     String
+  content   String
+  category  TicketCategory?
+  createdAt DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime        @updatedAt @db.Timestamptz(3)
+
+  @@index([category])
+}

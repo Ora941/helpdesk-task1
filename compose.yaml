@@ -1,0 +1,26 @@
+name: ticket-management-system
+
+services:
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      # Local development only. Keep in sync with DATABASE_URL in server/.env.
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: helpdesk
+    ports:
+      # Reachable from this machine only.
+      - "127.0.0.1:5432:5432"
+    volumes:
+      # Since version 18 the image stores data in a subfolder of this path.
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      # Over TCP: the temporary server used during first-time setup only accepts socket connections.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "helpdesk"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  db-data:
